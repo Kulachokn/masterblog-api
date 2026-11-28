@@ -12,7 +12,23 @@ POSTS = [
 
 @app.route('/api/posts', methods=['GET'])
 def get_posts():
-    return jsonify(POSTS)
+    sort = request.args.get("sort", "")
+    direction = request.args.get("direction", "")
+
+    if sort == "" and direction == "":
+        return jsonify(POSTS), 200
+
+    if sort not in ["title", "content"]:
+        return jsonify({"error": "Invalid sort field. Use 'title' or 'content'."}), 400
+
+    if direction not in ["asc", "desc", ""]:
+        return jsonify({"error": "Invalid direction. Use 'asc' or 'desc'."}), 400
+
+    reverse = direction == "desc"
+
+    sorted_posts = sorted(POSTS, key=lambda post: post[sort].lower(), reverse=reverse)
+
+    return jsonify(sorted_posts), 200
 
 
 @app.route('/api/posts', methods=['POST'])
