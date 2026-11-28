@@ -48,10 +48,35 @@ def add_post():
 
     return jsonify(new_post), 201
 
-@app.route('/api/posts/<int:id>', methods=['DELETE'])
-def delete_book(id):
 
+def find_post_by_id(id):
     post = next((post for post in POSTS if post['id'] == id), None)
+    return post
+
+
+@app.route('/api/posts/<int:id>', methods=['PUT'])
+def update_post(id):
+    post = find_post_by_id(id)
+
+    if post is None:
+        return jsonify({"error": f"Post with id {id} was not found."}), 404
+
+    new_data = request.get_json()
+
+    if "title" in new_data and new_data["title"] != "":
+        post["title"] = new_data["title"]
+
+    if "content" in new_data and new_data["content"] != "":
+        post["content"] = new_data["content"]
+
+    post.update(new_data)
+
+    return jsonify(post)
+
+
+@app.route('/api/posts/<int:id>', methods=['DELETE'])
+def delete_post(id):
+    post = find_post_by_id(id)
 
     if post is None:
         return jsonify({"error": f"Post with id {id} was not found."}), 404
@@ -59,6 +84,7 @@ def delete_book(id):
     POSTS.remove(post)
 
     return jsonify({"message": f"Post with id {id} has been deleted successfully."}), 200
+
 
 if __name__ == '__main__':
     app.run(host="0.0.0.0", port=5002, debug=True)
