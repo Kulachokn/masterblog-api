@@ -1,4 +1,4 @@
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
 from flask_cors import CORS
 
 app = Flask(__name__)
@@ -13,6 +13,40 @@ POSTS = [
 @app.route('/api/posts', methods=['GET'])
 def get_posts():
     return jsonify(POSTS)
+
+
+@app.route('/api/posts', methods=['POST'])
+def add_post():
+    data = request.get_json()
+
+    title_missing = "title" not in data or data["title"] == ""
+    content_missing = "content" not in data or data["content"] == ""
+
+    if title_missing and content_missing:
+        return jsonify({"error": "title and content are required"}), 400
+
+    if title_missing:
+        return jsonify({"error": "title is required"}), 400
+
+    if content_missing:
+        return jsonify({"error": "content is required"}), 400
+
+    # new_id = len(POSTS) + 1
+    max_id = 0
+    for post in POSTS:
+        if post["id"] > max_id:
+            max_id = post["id"]
+    new_id = max_id + 1
+
+    new_post = {
+        "id": new_id,
+        "title": data["title"],
+        "content": data["content"]
+    }
+
+    POSTS.append(new_post)
+
+    return jsonify(new_post), 201
 
 
 if __name__ == '__main__':
